@@ -1,0 +1,355 @@
+/* Complete stylesheet for SnakeMania
+   - Gamified difficulty selector (controls-panel)
+   - Clean stacked scoreboard (preferred .scoreboard wrapper)
+   - Fallback alignment if you keep plain #scoreBox / #hiscoreBox HTML
+   - Game board + tiles styling
+   - Responsive adjustments
+   - Includes styles for an optional custom modal (if you later replace alert())
+*/
+
+/* -------- fonts & box sizing -------- */
+@import url('https://fonts.googleapis.com/css2?family=New+Tegomin&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html,body { height: 100%; }
+
+/* -------- page background wrapper -------- */
+.body{
+  background: url("../img/bg.jpg") center center/cover no-repeat;
+  min-height: 100vh;
+  display: flex;
+  justify-content: flex-start; /* shift layout left */
+  align-items: center;
+  padding-left: 36px;          /* overall left spacing */
+  font-family: 'New Tegomin', serif;
+  color: #fff;
+  overflow: hidden;
+}
+
+/* -------- CONTROLS: gamified difficulty selector -------- */
+.controls-panel{
+  position: absolute;
+  top: 18px;
+  right: 36px;
+  width: 230px;
+  background: linear-gradient(180deg, rgba(12,14,20,0.90), rgba(6,8,12,0.62));
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 12px 36px rgba(0,0,0,0.62);
+  z-index: 140;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255,255,255,0.03);
+}
+
+/* header */
+.controls-panel h3{
+  font-size: 15px;
+  margin-bottom: 10px;
+  color: #e8eef8;
+  letter-spacing: 0.2px;
+}
+
+/* hide native radios */
+.controls-panel input[type="radio"] { display: none; }
+
+/* layout row for options */
+.difficulty-row{
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+
+/* each option styled like a button */
+.diff-option{
+  position: relative;
+  flex:1 1 auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding: 10px 8px;
+  cursor: pointer;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));
+  color: #dfe8ff;
+  font-weight: 800;
+  font-size: 13px;
+  border: 1px solid rgba(255,255,255,0.03);
+  transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+  user-select: none;
+  box-shadow: inset 0 -6px 14px rgba(0,0,0,0.24);
+}
+
+/* decorative circle on the right of option */
+.diff-option::after{
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-left: 8px;
+  background: linear-gradient(135deg,#fff 10%, rgba(255,255,255,0.25));
+  opacity: 0.12;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+}
+
+/* hover effect */
+.diff-option:hover{
+  transform: translateY(-3px);
+  box-shadow: 0 10px 26px rgba(0,0,0,0.55);
+}
+
+/* checked radio + label styling - requires input immediately before label */
+.controls-panel input[type="radio"]:checked + .diff-option{
+  background: linear-gradient(135deg, rgba(110,66,255,0.95), rgba(77,146,255,0.92));
+  color: #fff;
+  transform: translateY(-2px) scale(1.02);
+  border: 1px solid rgba(255,255,255,0.14);
+  box-shadow: 0 12px 36px rgba(79,45,255,0.18), inset 0 -6px 18px rgba(0,0,0,0.25);
+}
+
+/* optional tiny descriptions and start button */
+.controls-panel .diff-legend {
+  margin-top: 10px;
+  font-size: 12px;
+  color: rgba(255,255,255,0.68);
+}
+.controls-panel .btn{
+  display:block;
+  width:100%;
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: linear-gradient(90deg,#34e89e,#0f3443);
+  color: #061017;
+  font-weight: 900;
+  border:none;
+  border-radius: 10px;
+  cursor:pointer;
+  box-shadow: 0 12px 26px rgba(6,20,24,0.6), 0 0 18px rgba(52,232,158,0.08) inset;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.controls-panel .btn:hover { transform: translateY(-3px); box-shadow: 0 18px 36px rgba(6,20,24,0.7); }
+.controls-panel .current-note { margin-top:8px; font-size:12px; color: rgba(255,255,255,0.7); text-align:center; }
+
+/* -------- SCOREBOARD: recommended container version -------- */
+.scoreboard{
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  width: 180px;
+  display:flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(8,10,18,0.92), rgba(24,26,34,0.86));
+  box-shadow: 0 16px 48px rgba(0,0,0,0.65), inset 0 -6px 18px rgba(0,0,0,0.22);
+  border: 1px solid rgba(255,255,255,0.04);
+  z-index: 300;
+  transform-origin: left top;
+  animation: scoreboardEnter .45s cubic-bezier(.2,.9,.3,1);
+}
+
+/* inner items: flow inside container */
+.scoreboard #scoreBox,
+.scoreboard #hiscoreBox {
+  position: static;
+  width: 100%;
+  text-align: left;
+  color: #f6f8fb;
+  padding: 8px 10px;
+  border-radius: 10px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* Score styling (larger + slight left visual nudge via padding) */
+.scoreboard #scoreBox {
+  font-size: 20px;
+  font-weight: 900;
+  background: linear-gradient(135deg, rgba(16,18,24,0.96), rgba(36,38,46,0.9));
+  box-shadow: 0 10px 26px rgba(3,6,16,0.7), inset 0 -3px 10px rgba(255,255,255,0.02);
+  padding-left: 14px; /* visual left nudge */
+}
+
+/* HiScore styling (smaller) */
+.scoreboard #hiscoreBox {
+  font-size: 15px;
+  font-weight: 800;
+  background: rgba(6,8,12,0.5);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+}
+
+/* pill value on right inside each box */
+.scoreboard .value {
+  float: right;
+  background: rgba(255,255,255,0.04);
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-weight: 900;
+  color: #fff;
+  box-shadow: inset 0 -2px 6px rgba(0,0,0,0.4);
+}
+
+/* scoreboard entrance animation */
+@keyframes scoreboardEnter {
+  from { transform: translateY(-8px) scale(.98); opacity: 0; }
+  to   { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* -------- FALLBACK: If you DID NOT change HTML and kept plain #scoreBox/#hiscoreBox,
+   the following rules make them behave stacked/aligned without modifying HTML. -------- */
+#scoreBox, #hiscoreBox {
+  position: absolute !important;
+  left: 18px;
+  width: 180px;
+  text-align: left;
+  border-radius: 12px;
+  color: #fff;
+  z-index: 300;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 10px 30px rgba(3,6,16,0.6);
+}
+
+/* top score */
+#scoreBox {
+  top: 18px;
+  font-size: 20px;
+  font-weight: 900;
+  padding: 12px 14px;
+  background: linear-gradient(135deg, rgba(16,18,24,0.96), rgba(36,38,46,0.9));
+  border: 1px solid rgba(255,255,255,0.06);
+  transform: translateX(-8px); /* slightly left visual nudge */
+}
+
+/* hiscore below */
+#hiscoreBox {
+  top: 62px;
+  font-size: 15px;
+  font-weight: 800;
+  padding: 9px 12px;
+  background: rgba(6,8,12,0.5);
+  border: 1px solid rgba(255,255,255,0.04);
+  transform: none;
+}
+
+/* value pill style when using span.value inside these boxes */
+#scoreBox .value, #hiscoreBox .value {
+  float: right;
+  background: rgba(255,255,255,0.04);
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-weight: 900;
+  color: #fff;
+  box-shadow: inset 0 -2px 6px rgba(0,0,0,0.4);
+}
+
+/* -------- GAME BOARD (size + position) -------- */
+#board{
+  background: linear-gradient(rgb(170, 236, 170), rgb(236, 236, 167));
+  width: 84vmin;    /* comfortable size */
+  height: 86vmin;
+  border: 2px solid rgba(8,8,8,0.9);
+  display: grid;
+  grid-template-rows: repeat(18, 1fr);
+  grid-template-columns: repeat(18, 1fr);
+  margin-left: 96px; /* move right enough so scoreboard is outside cleanly */
+  position: relative;
+  z-index: 10;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  transition: margin-left .16s ease;
+}
+
+/* small inner glow */
+#board::before{
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,0.02);
+  border-radius: 2px;
+}
+
+/* -------- TILES -------- */
+.head{
+  background: linear-gradient(rgb(240,124,124), rgb(228,228,129));
+  border: 2px solid rgb(34,4,34);
+  transform: scale(1.02);
+  border-radius: 9px;
+}
+.snake{
+  background-color: purple;
+  border: .25vmin solid white;
+  border-radius: 12px;
+}
+.food{
+  background: linear-gradient(red,purple);
+  border: .25vmin solid black;
+  border-radius: 8px;
+}
+
+/* -------- Optional custom modal (if you replace alert()) --------
+   Markup example (hidden by default):
+   <div id="gameModal" class="game-modal">
+     <div class="modal-card">
+       <p id="modalText">Game Over. Press any key to play again!</p>
+       <button id="modalOk" class="modal-ok">OK</button>
+     </div>
+   </div>
+*/
+.game-modal {
+  position: fixed;
+  inset: 0;
+  display: none; /* show via JS by setting display:block or add .open */
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  background: rgba(0,0,0,0.45);
+}
+.game-modal.open { display: flex; }
+.game-modal .modal-card {
+  width: min(760px, 88%);
+  max-width: 760px;
+  background: linear-gradient(180deg,#11161a,#0f1518);
+  color: #e6eef0;
+  border-radius: 12px;
+  padding: 22px;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+  border: 1px solid rgba(255,255,255,0.03);
+}
+.modal-ok {
+  display:inline-block;
+  margin-top:18px;
+  padding: 10px 18px;
+  border-radius: 14px;
+  background: linear-gradient(90deg,#7fd6e6,#4a9fb9);
+  border:none;
+  cursor:pointer;
+  font-weight:800;
+}
+
+/* -------- Responsive adjustments -------- */
+@media (max-width: 900px) {
+  .body { padding-left: 28px; }
+  #board { width: 88vmin; height: 90vmin; margin-left: 58px; }
+  .scoreboard, #scoreBox, #hiscoreBox { left: 12px; width: 150px; }
+  .scoreboard { top: 12px; padding: 10px; width: 150px; }
+  .scoreboard #scoreBox { font-size: 18px; padding-left: 12px; }
+  .scoreboard #hiscoreBox { font-size: 13px; }
+  .controls-panel { right: 16px; top: 10px; width: 200px; padding: 10px; }
+}
+@media (max-width: 700px) {
+  .body { padding-left: 12px; justify-content: center; }
+  #board { width: 92vmin; height: 94vmin; margin-left: 0; }
+  .scoreboard, #scoreBox, #hiscoreBox { left: 10px; width: 140px; top: 10px; }
+  .scoreboard { top: 10px; width: 140px; padding: 8px; }
+  .scoreboard #scoreBox { font-size: 16px; padding-left: 10px; }
+  .scoreboard #hiscoreBox { font-size: 13px; padding: 7px 9px; }
+  .controls-panel { right: 10px; top: 8px; width: 160px; padding: 8px; }
+}
+
+/* small focus states for accessibility */
+.diff-option:focus, .controls-panel .btn:focus, .modal-ok:focus {
+  outline: 2px solid rgba(255,255,255,0.06);
+  outline-offset: 3px;
+}

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SnakeMania - Ek Gaming Katha</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="body">
+
+    <!-- Controls panel (choose difficulty + start) -->
+    <div id="controlsPanel" class="controls-panel" aria-label="Game controls">
+      <h3>Choose difficulty</h3>
+
+      <label class="radio">
+        <input type="radio" name="difficulty" value="easy" checked> Easy
+      </label>
+
+      <label class="radio">
+        <input type="radio" name="difficulty" value="medium"> Medium
+      </label>
+
+      <label class="radio">
+        <input type="radio" name="difficulty" value="fast"> Fast
+      </label>
+
+      <button id="startBtn" class="btn">Start Game (Easy)</button>
+    </div>
+
+    <!-- Score boxes -->
+    <div id="scoreBox">Score: <span class="value">0</span></div>
+    <div id="hiscoreBox">HiScore: <span class="value">0</span></div>
+
+    <!-- Game board (hidden until Start) -->
+    <div id="board" style="display:none;"></div>
+  </div>
+
+  <script src="js/index.js"></script>
+</body>
+</html>
